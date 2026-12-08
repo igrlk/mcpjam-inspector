@@ -1,13 +1,14 @@
-import { expect, takeSnapshot } from "@chromatic-com/playwright";
-import type { Page, TestInfo } from "@playwright/test";
+import { expect, test, type UiVerifyFixture } from "@uiverify/playwright";
+import type { Page } from "@playwright/test";
 
 export async function captureApp(
   page: Page,
-  testInfo: TestInfo,
+  uiVerify: UiVerifyFixture,
   screen: string,
   theme: string,
   failures: string[],
 ) {
+  uiVerify.disableAutoSnapshot();
   await page.mouse.move(0, 0);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -27,8 +28,8 @@ export async function captureApp(
   expect(failures).toEqual([]);
   await page.screenshot({
     animations: "disabled",
-    path: testInfo.outputPath(`${screen}-${theme}.png`),
+    path: test.info().outputPath(`${screen}-${theme}.png`),
   });
-  await takeSnapshot(page, screen, testInfo);
+  await uiVerify.snapshot(screen);
   expect(failures).toEqual([]);
 }

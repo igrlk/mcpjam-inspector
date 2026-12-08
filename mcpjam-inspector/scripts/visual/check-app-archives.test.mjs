@@ -4,82 +4,65 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
-  APPLICATION_SCREEN_COUNT,
   APPLICATION_SCREENS,
   checkAppArchives,
 } from "./check-app-archives.mjs";
 
-test("rejects zero archives and a theme overwritten by a duplicate title", () => {
+function writeArchive(directory, { skip, colorScheme } = {}) {
+  mkdirSync(join(directory, "snapshots"), { recursive: true });
+  for (const theme of ["light", "dark"])
+    for (const [file, prefix, screens] of APPLICATION_SCREENS)
+      for (const screen of screens) {
+        const slug = screen.replaceAll(" ", "-");
+        const id = `${file}.spec.ts > ${prefix} ${theme}: ${screen}::${slug}`;
+        if (id === skip) continue;
+        writeFileSync(
+          join(directory, "snapshots", `${file}-${theme}-${slug}.json`),
+          JSON.stringify({
+            id,
+            viewport: { width: 1440, height: 900 },
+            colorScheme: colorScheme ?? theme,
+            dom: { type: 0, childNodes: [], id: 1 },
+          }),
+        );
+      }
+}
+
+test("rejects a missing archive and a missing screen", () => {
   const directory = mkdtempSync(join(tmpdir(), "visual-archive-check-"));
   try {
     assert.throws(
       () => checkAppArchives(directory),
-      /one application archive per screen and theme/,
+      /one application snapshot per screen and theme/,
     );
-    writeFileSync(
-      join(directory, "app.stories.json"),
-      JSON.stringify({ stories: [{ name: "dark" }] }),
-    );
+    const [file, prefix, [screen]] = APPLICATION_SCREENS.at(-1);
+    writeArchive(directory, {
+      skip: `${file}.spec.ts > ${prefix} dark: ${screen}::${screen.replaceAll(" ", "-")}`,
+    });
     assert.throws(
       () => checkAppArchives(directory),
-      /one application archive per screen and theme/,
+      /one application snapshot per screen and theme/,
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test("rejects failed resource archives before allowing upload", () => {
-  const directory = mkdtempSync(join(tmpdir(), "visual-archive-errors-"));
+test("rejects a screen captured in the wrong color scheme", () => {
+  const directory = mkdtempSync(join(tmpdir(), "visual-archive-theme-"));
   try {
-    for (let index = 0; index < APPLICATION_SCREEN_COUNT * 2; index++)
-      writeFileSync(join(directory, `${index}.stories.json`), "{}");
-    mkdirSync(join(directory, "archive"));
-    writeFileSync(join(directory, "archive/errors.json"), "{}");
-    assert.throws(() => checkAppArchives(directory), /Resource archive errors/);
+    writeArchive(directory, { colorScheme: "light" });
+    assert.throws(() => checkAppArchives(directory), /dark/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test("requires every named screen and its matching DOM snapshot", () => {
+test("accepts every named screen in both themes", () => {
   const directory = mkdtempSync(join(tmpdir(), "visual-complete-"));
   try {
-    mkdirSync(join(directory, "archive"));
-    for (const theme of ["light", "dark"])
-      for (const [file, prefix, screens] of APPLICATION_SCREENS)
-        for (const screen of screens) {
-          const slug = screen.replaceAll(" ", "-");
-          const id = `${file}-${prefix}-${theme}-${slug}`;
-          writeFileSync(
-            join(directory, `${id}.stories.json`),
-            JSON.stringify({
-              title: `${file}/${prefix} ${theme}: ${screen}`,
-              stories: [
-                {
-                  name: slug,
-                  globals: { viewport: "w1440h900" },
-                  parameters: { chromatic: { colorScheme: theme } },
-                },
-              ],
-            }),
-          );
-          writeFileSync(
-            join(directory, "archive", `${id}-${slug}.w1440h900.snapshot.json`),
-            "{}",
-          );
-        }
+    writeArchive(directory);
     checkAppArchives(directory);
-    const last = APPLICATION_SCREENS.at(-1);
-    const slug = last[2][0].replaceAll(" ", "-");
-    rmSync(
-      join(
-        directory,
-        "archive",
-        `${last[0]}-${last[1]}-light-${slug}-${slug}.w1440h900.snapshot.json`,
-      ),
-    );
-    assert.throws(() => checkAppArchives(directory), /ENOENT/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

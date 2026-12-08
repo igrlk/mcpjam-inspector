@@ -1,4 +1,4 @@
-import { expect, test } from "@chromatic-com/playwright";
+import { expect, test } from "@uiverify/playwright";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
 import { captureApp } from "./snapshot";
@@ -10,7 +10,8 @@ for (const theme of ["light", "dark"] as const) {
       page,
       context,
       baseURL,
-    }, testInfo) => {
+      uiVerify,
+    }) => {
       const failures = await prepareApp(context, theme, swarmFixture, baseURL);
       page.on("pageerror", (error) => failures.push(error.message));
       await page.clock.setFixedTime(FIXED_TIME);
@@ -63,7 +64,7 @@ for (const theme of ["light", "dark"] as const) {
           page.getByText("3 sessions in scope", { exact: true }),
         ).toBeVisible();
       }
-      await captureApp(page, testInfo, screen, theme, failures);
+      await captureApp(page, uiVerify, screen, theme, failures);
     });
   }
 }

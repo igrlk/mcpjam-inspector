@@ -1,5 +1,5 @@
 import { captureApp } from "./snapshot";
-import { expect, test } from "@chromatic-com/playwright";
+import { expect, test } from "@uiverify/playwright";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
 
@@ -8,7 +8,8 @@ for (const theme of ["light", "dark"] as const) {
     test(`inspector ${theme}: ${screen}`, async ({
       page,
       context,
-    }, testInfo) => {
+      uiVerify,
+    }) => {
       const failures = await prepareApp(context, theme);
       page.on("pageerror", (error) => failures.push(error.message));
       await page.clock.setFixedTime(FIXED_TIME);
@@ -44,7 +45,7 @@ for (const theme of ["light", "dark"] as const) {
           page.getByRole("button", { name: "Connect a server", exact: true }),
         ).toBeVisible();
       }
-      await captureApp(page, testInfo, screen, theme, failures);
+      await captureApp(page, uiVerify, screen, theme, failures);
     });
   }
 }

@@ -1,7 +1,6 @@
 import { defineConfig } from "@playwright/test";
-import type { ChromaticConfig } from "@chromatic-com/playwright";
 
-export default defineConfig<ChromaticConfig>({
+export default defineConfig({
   testDir: "./e2e/visual",
   testMatch: [
     "app.spec.ts",
@@ -16,7 +15,7 @@ export default defineConfig<ChromaticConfig>({
   workers: 1,
   retries: 0,
   // The job's timeout-minutes is the real ceiling. Playwright's 30s default
-  // kills slow captures before they reach Chromatic, which hides the cause.
+  // kills slow captures before they reach UI Verify, which hides the cause.
   timeout: 600_000,
   expect: { timeout: 120_000 },
   forbidOnly: Boolean(process.env.CI),
@@ -34,9 +33,6 @@ export default defineConfig<ChromaticConfig>({
     trace: "off",
     video: "off",
     screenshot: "off",
-    disableAutoSnapshot: true,
-    prefersReducedMotion: "reduce",
-    pauseAnimationAtEnd: true,
   },
   projects: [
     {

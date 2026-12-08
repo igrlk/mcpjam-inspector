@@ -1,12 +1,12 @@
-import { expect } from "@chromatic-com/playwright";
-import type { Page, TestInfo } from "@playwright/test";
+import { expect, type UiVerifyFixture } from "@uiverify/playwright";
+import type { Page } from "@playwright/test";
 import { captureApp } from "./snapshot";
 
 // Text can arrive before resizable panels and animated icons settle. Require
 // three matching renders rather than capturing an intermediate layout.
 export async function captureStableApp(
   page: Page,
-  testInfo: TestInfo,
+  uiVerify: UiVerifyFixture,
   screen: string,
   theme: string,
   failures: string[],
@@ -26,5 +26,5 @@ export async function captureStableApp(
       { timeout: 120_000, intervals: [100, 100, 100] },
     )
     .toBeGreaterThanOrEqual(2);
-  await captureApp(page, testInfo, screen, theme, failures);
+  await captureApp(page, uiVerify, screen, theme, failures);
 }
