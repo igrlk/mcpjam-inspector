@@ -96,6 +96,7 @@ jobs:
           npm run visual:app:upload -- --branch-name "$CHROMATIC_BRANCH" --repository-slug "$CHROMATIC_SLUG"
       - name: Verify staging login and refresh
         if: >-
+          github.repository == 'MCPJam/inspector' &&
           steps.eligibility.outputs.run == 'true' &&
           github.actor != 'dependabot[bot]' &&
           (github.event_name != 'pull_request' ||
