@@ -1,4 +1,4 @@
-import { expect, test } from "@chromatic-com/playwright";
+import { expect, test } from "@uiverify/playwright";
 import type { Page } from "@playwright/test";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
@@ -65,7 +65,8 @@ for (const theme of ["light", "dark"] as const) {
       page,
       context,
       baseURL,
-    }, testInfo) => {
+      uiVerify,
+    }) => {
       const failures = await prepareApp(
         context,
         theme,
@@ -102,7 +103,7 @@ for (const theme of ["light", "dark"] as const) {
       } else if (screen === "tools-result") await showTools(page);
       else if (screen === "chat-app") await showChat(page);
       else await showFailure(page);
-      await captureApp(page, testInfo, screen, theme, failures);
+      await captureApp(page, uiVerify, screen, theme, failures);
     });
   }
 }

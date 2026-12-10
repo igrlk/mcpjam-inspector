@@ -1,4 +1,4 @@
-import { expect, test } from "@chromatic-com/playwright";
+import { expect, test } from "@uiverify/playwright";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
 import { memberFixture, server } from "./product-data";
@@ -16,7 +16,8 @@ for (const theme of ["light", "dark"] as const) {
       page,
       context,
       baseURL,
-    }, testInfo) => {
+      uiVerify,
+    }) => {
       const failures = await prepareApp(
         context,
         theme,
@@ -169,7 +170,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.getByText(taskId.substring(0, 12), { exact: true }).click();
       if (mode !== "none") {
         await expect(page.getByRole("dialog")).toBeVisible();
-        await captureApp(page, testInfo, `task-${mode}-input`, theme, failures);
+        await captureApp(page, uiVerify, `task-${mode}-input`, theme, failures);
         if (mode === "url") {
           expect(
             await page.evaluate(() => sessionStorage.getItem("taskConsentUrl")),
@@ -204,7 +205,7 @@ for (const theme of ["light", "dark"] as const) {
         page.getByRole("button", { name: "Cancel Task", exact: true }),
       ).toBeVisible();
       if (mode === "none")
-        await captureApp(page, testInfo, "task-account-panel", theme, failures);
+        await captureApp(page, uiVerify, "task-account-panel", theme, failures);
       await page
         .getByRole("button", { name: "Cancel Task", exact: true })
         .click();

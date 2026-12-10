@@ -218,6 +218,12 @@ export async function prepareApp(
       if (window.location.origin !== origin) return;
       localStorage.setItem("themeMode", theme);
       localStorage.setItem("mcpjam.local-access", localAccessToken);
+      // The spotlight opens 1.2s after load, so a capture would include it
+      // or not depending on how long the screen took to settle.
+      localStorage.setItem(
+        "mcpjam:conformance-spotlight:status",
+        "dismissed",
+      );
       if (!seedOnboarding) return;
       for (const key of [
         "mcp-onboarding-state",

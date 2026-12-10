@@ -36,3 +36,20 @@
   spotlights, and raw dialogs/popovers that use `defaultOpen`. For openings
   driven by state or effects, verify the trigger in review and test that new
   announcements wait behind an existing one.
+
+## Visual tests
+
+- `e2e/visual/*.spec.ts` capture whole screens in light and dark with
+  `@uiverify/playwright`. End each test with `captureApp` (or
+  `captureStableApp`) from `e2e/visual/`; it settles the page and takes the
+  snapshot. A new screen or state gets a test there, its spec file in
+  `playwright.visual.config.ts`, and its name in `APPLICATION_SCREENS`
+  (`scripts/visual/check-app-archives.mjs`), which fails the run when a
+  capture is missing.
+- `prepareApp` (`e2e/visual/app-network.ts`) answers every request from
+  fixtures; captures never reach staging. Keep sample data in the
+  `e2e/visual/*-data.ts` files.
+- A pop-up that opens on a timer is marked seen in `prepareApp`'s init
+  script, or captures include it only some of the time.
+- UI Verify compares each pull request's captures with `main` and shows the
+  before and after of every screen that changed. Review them before merging.

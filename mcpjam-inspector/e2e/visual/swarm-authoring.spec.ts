@@ -1,4 +1,4 @@
-import { expect, test } from "@chromatic-com/playwright";
+import { expect, test } from "@uiverify/playwright";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
 import { server, WORKOS_USER_ID } from "./product-data";
@@ -20,6 +20,7 @@ for (const theme of ["light", "dark"] as const) {
       page,
       context,
       baseURL,
+      uiVerify,
     }, testInfo) => {
       const creating = screen === "swarm-create";
       const failures = await prepareApp(
@@ -145,7 +146,7 @@ for (const theme of ["light", "dark"] as const) {
           page.getByRole("heading", { name: "Create your first swarm" }),
         ).toBeVisible();
       }
-      await captureApp(page, testInfo, screen, theme, failures);
+      await captureApp(page, uiVerify, screen, theme, failures);
 
       if (screen === "swarm-create") {
         const environment = page.getByRole("region", { name: /^Environment/ });
