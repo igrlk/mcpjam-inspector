@@ -8,10 +8,10 @@ describe("SwarmsEmptyHero", () => {
     render(<SwarmsEmptyHero onNewSwarm={onNewSwarm} />);
 
     expect(screen.getByTestId("swarms-empty-hero")).toBeTruthy();
-    expect(screen.getByText("Create your first swarm")).toBeTruthy();
+    expect(screen.getByText("Test your server with simulated users")).toBeTruthy();
     expect(
       screen.getByText(
-        "We invent realistic users, drop them into the clients your users actually use, and report what breaks."
+        "Swarms send simulated users through your MCP server in real clients and show you every chat that broke."
       )
     ).toBeTruthy();
 

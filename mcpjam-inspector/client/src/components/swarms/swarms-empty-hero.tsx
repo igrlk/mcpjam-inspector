@@ -4,7 +4,7 @@ import { Button } from "@mcpjam/design-system/button";
 import { SwarmHeroCharacters } from "@/components/swarms/swarm-hero-characters";
 
 const FIRST_SWARM_EMPTY_DESCRIPTION =
-  "We invent realistic users, drop them into the clients your users actually use, and report what breaks.";
+  "Swarms send simulated users through your MCP server in real clients and show you every chat that broke.";
 
 interface SwarmsEmptyHeroProps {
   onNewSwarm: () => void;
@@ -44,14 +44,19 @@ export function SwarmsEmptyHero({ onNewSwarm, action }: SwarmsEmptyHeroProps) {
       <div className="my-auto flex flex-col items-center text-center">
         <SwarmHeroCharacters />
         <h3 className="mt-4 text-lg font-semibold text-foreground">
-          Create your first swarm
+          Test your server with simulated users
         </h3>
         <p className="mt-2 max-w-md text-pretty text-sm text-foreground">
           {FIRST_SWARM_EMPTY_DESCRIPTION}
         </p>
         <div className="mt-4">
           {action ?? (
-            <Button type="button" size="sm" onClick={onNewSwarm}>
+            <Button
+              type="button"
+              size="sm"
+              className="rounded-none"
+              onClick={onNewSwarm}
+            >
               <Plus className="mr-1.5 size-4" />
               Create new swarm
             </Button>

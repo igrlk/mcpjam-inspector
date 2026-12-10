@@ -143,7 +143,7 @@ for (const theme of ["light", "dark"] as const) {
         ).toBeEnabled();
       } else {
         await expect(
-          page.getByRole("heading", { name: "Create your first swarm" }),
+          page.getByRole("heading", { name: "Test your server with simulated users" }),
         ).toBeVisible();
       }
       await captureApp(page, uiVerify, screen, theme, failures);
